@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CheckCircle2, AlertCircle, X } from "lucide-react";
 
 interface ToastProps {
     message: string;
@@ -12,7 +13,6 @@ export default function Toast({ message, type, onClose }: ToastProps) {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        // Trigger enter animation
         requestAnimationFrame(() => setVisible(true));
 
         const timer = setTimeout(() => {
@@ -25,10 +25,12 @@ export default function Toast({ message, type, onClose }: ToastProps) {
 
     return (
         <div className={`toast ${type} ${visible ? "toast-show" : "toast-hide"}`}>
-            <span className="toast-icon">{type === "success" ? "✅" : "❌"}</span>
+            <span className="toast-icon">
+                {type === "success" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+            </span>
             <span className="toast-message">{message}</span>
-            <button onClick={onClose} className="toast-close" type="button">
-                ✕
+            <button onClick={onClose} className="toast-close" type="button" aria-label="Close">
+                <X size={16} />
             </button>
         </div>
     );

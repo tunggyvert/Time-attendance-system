@@ -1,20 +1,15 @@
 "use client";
 
 import { Shift, SHIFTS, autoDetectShift } from "@/lib/shifts";
+import { Wand2 } from "lucide-react";
 
 interface ShiftSelectorProps {
     selected: string;
     onSelect: (shiftId: string) => void;
 }
 
-export default function ShiftSelector({
-    selected,
-    onSelect,
-}: ShiftSelectorProps) {
-    const handleAutoDetect = () => {
-        const detected = autoDetectShift();
-        onSelect(detected.id);
-    };
+export default function ShiftSelector({ selected, onSelect }: ShiftSelectorProps) {
+    const handleAutoDetect = () => onSelect(autoDetectShift().id);
 
     return (
         <div className="shift-selector">
@@ -34,11 +29,8 @@ export default function ShiftSelector({
                     </button>
                 ))}
             </div>
-            <button
-                onClick={handleAutoDetect}
-                className="btn btn-auto"
-                type="button"
-            >
+            <button onClick={handleAutoDetect} className="btn btn-auto" type="button">
+                <Wand2 size={14} />
                 Auto Detect จากเวลาปัจจุบัน
             </button>
         </div>

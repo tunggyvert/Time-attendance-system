@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseAdmin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+);
 
 export async function DELETE(req: NextRequest) {
     try {
@@ -13,7 +19,7 @@ export async function DELETE(req: NextRequest) {
             );
         }
 
-        const { error } = await supabase
+        const { error } = await supabaseAdmin
             .from("time_logs")
             .delete()
             .eq("id", id);
@@ -27,8 +33,8 @@ export async function DELETE(req: NextRequest) {
         }
 
         return NextResponse.json({ success: true });
-    } catch (err: any) {
-        console.error("delete log error : ", err);
+    } catch (err) {
+        console.error("delete log error:", err);
         return NextResponse.json(
             { error: "เกิดข้อผิดพลาดภายในระบบ" },
             { status: 500 }

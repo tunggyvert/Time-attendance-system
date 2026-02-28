@@ -2,41 +2,32 @@
 
 import { useRef, useCallback, useState } from "react";
 import Webcam from "react-webcam";
+import { Camera, RotateCcw } from "lucide-react";
 
 interface CameraCaptureProps {
     disabled: boolean;
     onCapture: (imageSrc: string) => void;
 }
 
-export default function CameraCapture({
-    disabled,
-    onCapture,
-}: CameraCaptureProps) {
+export default function CameraCapture({ disabled, onCapture }: CameraCaptureProps) {
     const webcamRef = useRef<Webcam>(null);
     const [captured, setCaptured] = useState<string | null>(null);
 
-    const videoConstraints = {
-        width: 480,
-        height: 480,
-        facingMode: "user",
-    };
+    const videoConstraints = { width: 480, height: 480, facingMode: "user" };
 
     const capture = useCallback(() => {
         const imageSrc = webcamRef.current?.getScreenshot();
-        if (imageSrc) {
-            setCaptured(imageSrc);
-            onCapture(imageSrc);
-        }
+        if (imageSrc) { setCaptured(imageSrc); onCapture(imageSrc); }
     }, [onCapture]);
 
-    const retake = () => {
-        setCaptured(null);
-    };
+    const retake = () => setCaptured(null);
 
     if (disabled) {
         return (
             <div className="camera-disabled">
-                <div className="camera-disabled-icon"></div>
+                <div className="camera-disabled-icon">
+                    <Camera size={48} strokeWidth={1.2} style={{ opacity: 0.3 }} />
+                </div>
                 <p>กรุณาอยู่ในระยะ 200 เมตรจากออฟฟิศ</p>
                 <p className="camera-disabled-sub">เพื่อเปิดใช้งานกล้อง</p>
             </div>
@@ -48,17 +39,12 @@ export default function CameraCapture({
             {!captured ? (
                 <>
                     <div className="webcam-wrapper">
-                        <Webcam
-                            audio={false}
-                            ref={webcamRef}
-                            screenshotFormat="image/jpeg"
-                            videoConstraints={videoConstraints}
-                            mirrored
-                            className="webcam-video"
-                        />
+                        <Webcam audio={false} ref={webcamRef} screenshotFormat="image/jpeg"
+                            videoConstraints={videoConstraints} mirrored className="webcam-video" />
                         <div className="webcam-overlay" />
                     </div>
                     <button onClick={capture} className="btn btn-capture" type="button">
+                        <Camera size={16} />
                         ถ่ายรูป
                     </button>
                 </>
@@ -69,6 +55,7 @@ export default function CameraCapture({
                     </div>
                     <div className="camera-actions">
                         <button onClick={retake} className="btn btn-secondary" type="button">
+                            <RotateCcw size={14} />
                             ถ่ายใหม่
                         </button>
                     </div>

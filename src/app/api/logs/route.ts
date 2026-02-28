@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseAdmin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+);
 
 export async function GET(req: NextRequest) {
     try {
@@ -7,7 +13,7 @@ export async function GET(req: NextRequest) {
         const date = searchParams.get("date");
         const shift = searchParams.get("shift");
 
-        let query = supabase
+        let query = supabaseAdmin
             .from("time_logs")
             .select("*")
             .order("timestamp", { ascending: false });
@@ -17,7 +23,6 @@ export async function GET(req: NextRequest) {
         }
 
         if (date) {
-            // Filter by date (YYYY-MM-DD)
             query = query
                 .gte("timestamp", `${date}T00:00:00`)
                 .lte("timestamp", `${date}T23:59:59`);

@@ -1,12 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-    haversineDistance,
-    OFFICE_LAT,
-    OFFICE_LNG,
-    MAX_DISTANCE_METERS,
-} from "@/lib/geo";
+import { MapPin, Loader2, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { haversineDistance, OFFICE_LAT, OFFICE_LNG, MAX_DISTANCE_METERS } from "@/lib/geo";
 
 interface GpsStatusProps {
     onStatusChange: (inRange: boolean, lat: number, lng: number) => void;
@@ -29,26 +25,13 @@ export default function GpsStatus({ onStatusChange }: GpsStatusProps) {
         const watchId = navigator.geolocation.watchPosition(
             (pos) => {
                 const { latitude, longitude } = pos.coords;
-                setLat(latitude);
-                setLng(longitude);
-                setError(null);
-                setLoading(false);
-
-                const dist = haversineDistance(
-                    latitude,
-                    longitude,
-                    OFFICE_LAT,
-                    OFFICE_LNG
-                );
+                setLat(latitude); setLng(longitude); setError(null); setLoading(false);
+                const dist = haversineDistance(latitude, longitude, OFFICE_LAT, OFFICE_LNG);
                 setDistance(dist);
                 onStatusChange(dist <= MAX_DISTANCE_METERS, latitude, longitude);
             },
             (err) => {
-                setError(
-                    err.code === 1
-                        ? "กรุณาอนุญาตการเข้าถึงตำแหน่ง"
-                        : "ไม่สามารถดึงตำแหน่งได้"
-                );
+                setError(err.code === 1 ? "กรุณาอนุญาตการเข้าถึงตำแหน่ง" : "ไม่สามารถดึงตำแหน่งได้");
                 setLoading(false);
             },
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
@@ -59,41 +42,34 @@ export default function GpsStatus({ onStatusChange }: GpsStatusProps) {
 
     const inRange = distance !== null && distance <= MAX_DISTANCE_METERS;
 
+    const StatusIcon = loading
+        ? () => <Loader2 size={14} className="gps-spin" />
+        : error
+            ? () => <AlertCircle size={14} />
+            : inRange
+                ? () => <CheckCircle size={14} />
+                : () => <XCircle size={14} />;
+
     return (
         <div className={`gps-card ${inRange ? "gps-ok" : "gps-fail"}`}>
             <div className="gps-header">
-                <span className="gps-icon"></span>
+                <MapPin size={16} className="gps-icon" />
                 <span className="gps-title">ตำแหน่ง GPS</span>
-                {loading ? (
-                    <span className="gps-badge gps-loading">กำลังค้นหา...</span>
-                ) : error ? (
-                    <span className="gps-badge gps-error">{error}</span>
-                ) : inRange ? (
-                    <span className="gps-badge gps-pass">อยู่ในระยะ</span>
-                ) : (
-                    <span className="gps-badge gps-deny">อยู่นอกระยะ</span>
-                )}
+                <span className={`gps-badge ${loading ? "gps-loading" : error ? "gps-error" : inRange ? "gps-pass" : "gps-deny"}`}>
+                    <StatusIcon />
+                    {loading ? "กำลังค้นหา..." : error ? error : inRange ? "อยู่ในระยะ" : "อยู่นอกระยะ"}
+                </span>
             </div>
 
             {lat !== null && lng !== null && (
                 <div className="gps-details">
-                    <div className="gps-coord">
-                        <span>Lat:</span>
-                        <span>{lat.toFixed(6)}</span>
-                    </div>
-                    <div className="gps-coord">
-                        <span>Lng:</span>
-                        <span>{lng.toFixed(6)}</span>
-                    </div>
+                    <div className="gps-coord"><span>Lat:</span><span>{lat.toFixed(6)}</span></div>
+                    <div className="gps-coord"><span>Lng:</span><span>{lng.toFixed(6)}</span></div>
                     {distance !== null && (
                         <div className="gps-coord">
                             <span>ระยะห่าง:</span>
-                            <span
-                                className={inRange ? "text-green" : "text-red"}
-                            >
-                                {distance < 1000
-                                    ? `${Math.round(distance)} ม.`
-                                    : `${(distance / 1000).toFixed(2)} กม.`}
+                            <span className={inRange ? "text-green" : "text-red"}>
+                                {distance < 1000 ? `${Math.round(distance)} ม.` : `${(distance / 1000).toFixed(2)} กม.`}
                             </span>
                         </div>
                     )}

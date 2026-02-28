@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { error } from "console";
 
 export async function POST(req: NextRequest) {
     try {
@@ -11,32 +10,41 @@ export async function POST(req: NextRequest) {
             return NextResponse.json(
                 { error: "ข้อมูลไม่ครบถ้วน" },
                 { status: 400 }
-            )
+            );
         }
 
         const { data, error } = await supabase.auth.signInWithPassword({
             email,
-            password
-        })
+            password,
+        });
 
         if (error) {
             return NextResponse.json(
-                { error: "email หรือ password ไม่ถูกต้อง" },
+                { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" },
                 { status: 401 }
-            )
+            );
         }
+
+        // Fetch user profile (role)
+        const { data: profile } = await supabase
+            .from("profiles")
+            .select("role, full_name, department")
+            .eq("id", data.user.id)
+            .single();
 
         return NextResponse.json({
             success: true,
             user: data.user,
             session: data.session,
-        })
+            role: profile?.role ?? "user",
+            full_name: profile?.full_name ?? "",
+        });
 
-    } catch (err: any) {
-        console.error("login failed : ", err);
+    } catch (err: unknown) {
+        console.error("login failed:", err);
         return NextResponse.json(
             { error: "เกิดข้อผิดพลาดภายในระบบ" },
             { status: 500 }
-        )
+        );
     }
 }
