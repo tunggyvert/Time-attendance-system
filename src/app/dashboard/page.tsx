@@ -67,7 +67,12 @@ export default function UserDashboard() {
     const fetchMyLogs = async () => {
         setLoading(true);
         try {
-            const res = await fetch("/api/logs");
+            const token = localStorage.getItem("session") ?? "";
+            const res = await fetch("/api/logs", {
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                },
+            });
             const data = await res.json();
             if (Array.isArray(data)) setLogs(data);
         } catch (err) {

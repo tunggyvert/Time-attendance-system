@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
     Users, CalendarDays, ClipboardList, Activity,
@@ -29,6 +30,7 @@ interface UserProfile {
 }
 
 export default function AdminPage() {
+    const router = useRouter();
     const [logs, setLogs] = useState<TimeLog[]>([]);
     const [users, setUsers] = useState<UserProfile[]>([]);
     const [loading, setLoading] = useState(true);
@@ -36,6 +38,18 @@ export default function AdminPage() {
     const [dateFilter, setDateFilter] = useState("");
     const [shiftFilter, setShiftFilter] = useState("");
     const [activeTab, setActiveTab] = useState<"logs" | "users" | "stats">("logs");
+    const [authChecked, setAuthChecked] = useState(false);
+
+    // ---- Auth guard: only admin can access ----
+    useEffect(() => {
+        const session = localStorage.getItem("session");
+        const role = localStorage.getItem("userRole");
+        if (!session || role !== "admin") {
+            router.replace("/auth/login");
+            return;
+        }
+        setAuthChecked(true);
+    }, [router]);
 
     // Stats
     const todayLogs = logs.filter(
@@ -124,6 +138,14 @@ export default function AdminPage() {
         name: shift,
         count: logs.filter((l) => l.shift_type === shift).length,
     }));
+
+    if (!authChecked) {
+        return (
+            <main className="page-container center-screen">
+                <div className="spinner" />
+            </main>
+        );
+    }
 
     return (
         <main className="page-container">

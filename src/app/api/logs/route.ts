@@ -28,6 +28,30 @@ export async function GET(req: NextRequest) {
                 .lte("timestamp", `${date}T23:59:59`);
         }
 
+        // --- Filter by authenticated user (for employee dashboard) ---
+        const authHeader = req.headers.get("authorization");
+        if (authHeader?.startsWith("Bearer ")) {
+            const token = authHeader.replace("Bearer ", "");
+            const { data: { user } } = await supabaseAdmin.auth.getUser(token);
+
+            if (user) {
+                // Check role — admin sees everything, user sees only their own
+                const { data: profile } = await supabaseAdmin
+                    .from("profiles")
+                    .select("role, full_name")
+                    .eq("id", user.id)
+                    .single();
+
+                if (profile?.role !== "admin") {
+                    // Filter by employee_name matching the logged-in user's full_name
+                    const name = profile?.full_name || user.email?.split("@")[0] || "";
+                    if (name) {
+                        query = query.eq("employee_name", name);
+                    }
+                }
+            }
+        }
+
         const { data, error } = await query;
 
         if (error) {
