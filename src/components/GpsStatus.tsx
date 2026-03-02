@@ -65,6 +65,7 @@ export default function GpsStatus({ onStatusChange }: GpsStatusProps) {
                 <div className="gps-details">
                     <div className="gps-coord"><span>Lat:</span><span>{lat.toFixed(6)}</span></div>
                     <div className="gps-coord"><span>Lng:</span><span>{lng.toFixed(6)}</span></div>
+                    <div className="gps-coord"><span>Location:</span><span>98 Sathorn Square North Sathorn Rd., Silom, Bangrak,Bangkok 10500</span></div>
                     {distance !== null && (
                         <div className="gps-coord">
                             <span>ระยะห่าง:</span>

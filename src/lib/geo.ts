@@ -1,8 +1,8 @@
 // Office location – update these to your real office coordinates
-// export const OFFICE_LAT = 13.7563; test ตำแหน่งของ กรุงเทพ
-export const OFFICE_LAT = 13.7563; // Bangkok default
-export const OFFICE_LNG = 100.5018;
-export const MAX_DISTANCE_METERS = 2050;
+//98 Sathorn Square North Sathorn Rd., Silom, Bangrak,Bangkok 10500 I use this location for testing
+export const OFFICE_LAT = 13.7223513;
+export const OFFICE_LNG = 100.5270089;
+export const MAX_DISTANCE_METERS = 200;
 
 /**
  * Calculate the distance (metres) between two GPS coordinates

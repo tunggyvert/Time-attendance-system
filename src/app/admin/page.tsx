@@ -206,7 +206,7 @@ export default function AdminPage() {
                 </button>
             </div>
 
-            {/* TAB: LOGS */}
+            {/* TAB: LOGS  */}
             {activeTab === "logs" && (
                 <>
                     {/* Filters */}
@@ -345,49 +345,88 @@ export default function AdminPage() {
                             <p>ยังไม่มีผู้ใช้งานในระบบ</p>
                         </div>
                     ) : (
-                        <div className="table-wrapper">
-                            <table className="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>ชื่อ-นามสกุล</th>
-                                        <th>อีเมล</th>
-                                        <th>แผนก</th>
-                                        <th>บทบาท</th>
-                                        <th>วันสมัคร</th>
-                                        <th>เปลี่ยน Role</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {users.map((user) => (
-                                        <tr key={user.id}>
-                                            <td className="table-name">{user.full_name || "-"}</td>
-                                            <td>{user.email || "-"}</td>
-                                            <td>{user.department || "-"}</td>
-                                            <td>
-                                                <span className={`role-badge ${user.role === "admin" ? "role-admin" : "role-user"}`}>
-                                                    <ShieldCheck size={12} style={{ display: "inline", marginRight: "0.25rem", verticalAlign: "middle" }} />
-                                                    {user.role === "admin" ? "Admin" : "User"}
-                                                </span>
-                                            </td>
-                                            <td>{formatDate(user.created_at)}</td>
-                                            <td>
+                        <>
+                            {/* Desktop Table */}
+                            <div className="table-wrapper">
+                                <table className="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ชื่อ-นามสกุล</th>
+                                            <th>อีเมล</th>
+                                            <th>แผนก</th>
+                                            <th>บทบาท</th>
+                                            <th>วันสมัคร</th>
+                                            <th>เปลี่ยน Role</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {users.map((user) => (
+                                            <tr key={user.id}>
+                                                <td className="table-name">{user.full_name || "-"}</td>
+                                                <td>{user.email || "-"}</td>
+                                                <td>{user.department || "-"}</td>
+                                                <td>
+                                                    <span className={`role-badge ${user.role === "admin" ? "role-admin" : "role-user"}`}>
+                                                        <ShieldCheck size={12} style={{ display: "inline", marginRight: "0.25rem", verticalAlign: "middle" }} />
+                                                        {user.role === "admin" ? "Admin" : "User"}
+                                                    </span>
+                                                </td>
+                                                <td>{formatDate(user.created_at)}</td>
+                                                <td>
+                                                    <select
+                                                        className="input filter-input"
+                                                        value={user.role}
+                                                        onChange={(e) =>
+                                                            handleRoleChange(user.id, e.target.value as "admin" | "user")
+                                                        }
+                                                        style={{ padding: "0.3rem 0.6rem", minWidth: "100px" }}
+                                                    >
+                                                        <option value="user">User</option>
+                                                        <option value="admin">Admin</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Mobile Cards */}
+                            <div className="mobile-cards">
+                                {users.map((user) => (
+                                    <div key={user.id} className="log-card">
+                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+                                            <div>
+                                                <h3 className="log-card-name" style={{ marginBottom: "0.2rem" }}>{user.full_name || "-"}</h3>
+                                                <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>{user.email || "-"}</div>
+                                            </div>
+                                            <span className={`role-badge ${user.role === "admin" ? "role-admin" : "role-user"}`}>
+                                                <ShieldCheck size={12} style={{ display: "inline", marginRight: "0.25rem", verticalAlign: "middle" }} />
+                                                {user.role === "admin" ? "Admin" : "User"}
+                                            </span>
+                                        </div>
+                                        <div className="log-card-details" style={{ marginTop: "0.75rem", gap: "0.5rem" }}>
+                                            <div><strong>แผนก:</strong> {user.department || "-"}</div>
+                                            <div><strong>วันสมัคร:</strong> {formatDate(user.created_at)}</div>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.25rem" }}>
+                                                <strong style={{ whiteSpace: "nowrap" }}>เปลี่ยนสิทธิ์:</strong>
                                                 <select
                                                     className="input filter-input"
                                                     value={user.role}
                                                     onChange={(e) =>
                                                         handleRoleChange(user.id, e.target.value as "admin" | "user")
                                                     }
-                                                    style={{ padding: "0.3rem 0.6rem", minWidth: "100px" }}
+                                                    style={{ padding: "0.3rem 0.6rem", minWidth: "100px", flex: 1 }}
                                                 >
                                                     <option value="user">User</option>
                                                     <option value="admin">Admin</option>
                                                 </select>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
                     )}
                 </>
             )}
